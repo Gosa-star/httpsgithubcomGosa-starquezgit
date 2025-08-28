@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny all reads and writes to any collection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Allow public read access to the pinned questions
+    match /pinned-questions/{questionId} {
+      allow read: if true;
+      // Allow write access only for authenticated users (for admin functionality)
+      allow write: if request.auth != null;
+    }
+
+    // Allow public read access to the quizzes cache
+    match /quizzes/{quizId} {
+      allow read: if true;
+      // Do not allow client-side writes to the cache
+      allow write: if false;
+    }
+  }
+}
